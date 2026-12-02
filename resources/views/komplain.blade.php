@@ -3,195 +3,462 @@
 @section('title', 'Layanan Pengaduan Pelanggan - Makmur Permata')
 
 @section('content')
-<div class="bg-gradient-to-b from-[#e4002b]/10 via-[#fdf8f5] to-[#fdf8f5] py-12 lg:py-16">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Header Info -->
-        <div class="text-center mb-10">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-100 text-[#e4002b] mb-3">
-                Customer Care & Quality Control
-            </span>
-            <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
-                FORMULIR KELUHAN PELANGGAN
-            </h1>
-            <p class="mt-2 text-sm text-stone-600 max-w-lg mx-auto">
-                Kepuasan Anda adalah prioritas kami. Sampaikan kritik, saran, atau kendala pesanan Anda agar dapat segera kami tangani.
-            </p>
-        </div>
+    <style>
+        /* Custom Styling for Complaint Form & Inside Icons */
+        .form-label-clean {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
 
-        <!-- Flash Messages -->
-        @if(session('success'))
-        <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-5 flex items-start gap-4 shadow-sm">
-            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        .form-input-box {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid #d6d3d1;
+            border-radius: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .form-input-box:focus-within {
+            border-color: #e4002b !important;
+            box-shadow: 0 0 0 3px rgba(228, 0, 43, 0.12) !important;
+        }
+
+        .form-input-box-textarea {
+            align-items: flex-start;
+        }
+
+        .form-input-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-left: 14px;
+            padding-right: 4px;
+            color: #78716c;
+            font-size: 18px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .form-input-icon-top {
+            padding-top: 13px;
+        }
+
+        .form-input-control {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 12px 14px 12px 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #1c1917;
+            font-family: inherit;
+        }
+
+        .form-input-control::placeholder {
+            color: #a8a29e;
+            font-size: 13.5px;
+        }
+
+        .form-select-control {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2378716c'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 14px center !important;
+            background-size: 16px !important;
+            padding-right: 36px !important;
+        }
+
+        .form-textarea-control {
+            resize: vertical;
+            min-height: 95px;
+        }
+
+        .upload-dropzone {
+            cursor: pointer;
+            display: block;
+            border: 2px dashed #d6d3d1;
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            background: #fafaf9;
+            transition: all 0.2s ease;
+        }
+
+        .upload-dropzone:hover {
+            border-color: #e4002b;
+            background: #fff5f5;
+        }
+
+        .upload-icon-circle {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: #e4002b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .upload-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #e4002b;
+        }
+
+        .upload-subtitle {
+            font-size: 11px;
+            color: #a8a29e;
+            margin-top: 4px;
+        }
+
+        .upload-badge {
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .upload-badge-remove {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            line-height: 1;
+            padding: 0 2px;
+        }
+
+        .upload-badge-remove:hover {
+            color: #ef4444;
+        }
+
+        /* Mobile Form Optimizations */
+        @media (max-width: 640px) {
+            .form-card {
+                padding: 20px 16px !important;
+                border-radius: 18px !important;
+            }
+
+            .form-input-control {
+                padding: 11px 12px 11px 6px;
+                font-size: 13.5px;
+            }
+
+            .form-input-icon {
+                padding-left: 12px;
+                font-size: 17px;
+            }
+        }
+    </style>
+
+    <div class="bg-gradient-to-b from-[#e4002b]/10 via-[#fdf8f5] to-[#fdf8f5] py-6 sm:py-10 lg:py-14 min-h-screen">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- Breadcrumb Nav -->
+            <div class="mb-4 sm:mb-6">
+                <a href="{{ route('home') }}"
+                    class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full bg-white/80 border border-stone-200 text-xs font-semibold text-stone-600 hover:text-[#e4002b] transition">
+                    <i class="ti ti-arrow-left"></i> Kembali ke Beranda
+                </a>
             </div>
-            <div>
-                <h4 class="font-bold text-sm">Laporan Berhasil Diterima</h4>
-                <p class="text-xs text-emerald-700 mt-1 leading-relaxed">{{ session('success') }}</p>
+
+            <!-- Header Info -->
+            <div class="text-center mb-6 sm:mb-10">
+                <span
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-[#e4002b] mb-2 sm:mb-3">
+                    <i class="ti ti-headset"></i> Customer Care &amp; Quality Control
+                </span>
+                <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900 tracking-tight">
+                    Formulir Pengaduan Pelanggan
+                </h1>
+                <p class="mt-1.5 sm:mt-2 text-xs sm:text-sm text-stone-600 max-w-lg mx-auto leading-relaxed">
+                    Sampaikan kritik, keluhan produk, atau kendala pesanan Anda. Tim kami akan segera menindaklanjuti
+                    laporan Anda.
+                </p>
             </div>
-        </div>
-        @endif
 
-        @if(session('error'))
-        <div class="mb-6 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-5 flex items-start gap-4 shadow-sm">
-            <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </div>
-            <div>
-                <h4 class="font-bold text-sm">Gagal Mengirim</h4>
-                <p class="text-xs text-rose-700 mt-1 leading-relaxed">{{ session('error') }}</p>
-            </div>
-        </div>
-        @endif
-
-        @if($errors->any())
-        <div class="mb-6 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 text-xs">
-            <div class="font-bold mb-1">Periksa kembali data Anda:</div>
-            <ul class="list-disc list-inside space-y-1 text-amber-800">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-        @endif
-
-        <!-- Card Form -->
-        <div class="bg-white rounded-3xl shadow-xl border border-stone-200/80 p-6 sm:p-10" x-data="{ submitting: false }">
-            <form action="{{ route('komplain.store') }}" method="POST" enctype="multipart/form-data" @submit="submitting = true">
-                @csrf
-
-                <div class="space-y-6">
-                    
-                    <!-- Nama & No HP -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div>
-                            <label for="nama" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                                Nama Lengkap <span class="text-red-500">*</span>
-                            </label>
-                            <input type="text" name="nama" id="nama" value="{{ old('nama') }}" required
-                                   class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none"
-                                   placeholder="Contoh: Budi Santoso">
-                        </div>
-
-                        <div>
-                            <label for="no_hp" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                                No. WhatsApp / Telepon <span class="text-red-500">*</span>
-                            </label>
-                            <input type="tel" name="no_hp" id="no_hp" value="{{ old('no_hp') }}" required
-                                   class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none"
-                                   placeholder="0812xxxxxxxx">
-                        </div>
+            <!-- Flash Messages -->
+            @if(session('success'))
+                <div
+                    class="mb-5 sm:mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-4 sm:p-5 flex items-start gap-3 sm:gap-4 shadow-sm">
+                    <div
+                        class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="ti ti-check text-base"></i>
                     </div>
-
-                    <!-- Email & Cabang -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div>
-                            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                                Alamat Email (Opsional)
-                            </label>
-                            <input type="email" name="email" id="email" value="{{ old('email') }}"
-                                   class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none"
-                                   placeholder="email@domain.com">
-                        </div>
-
-                        <div>
-                            <label for="cabang" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                                Cabang / Outlet
-                            </label>
-                            <input type="text" name="cabang" id="cabang" value="{{ old('cabang') }}"
-                                   class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none"
-                                   placeholder="Contoh: Cabang Sudirman">
-                        </div>
-                    </div>
-
-                    <!-- Kategori & No Transaksi -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div>
-                            <label for="kategori" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                                Kategori Keluhan <span class="text-red-500">*</span>
-                            </label>
-                            <select name="kategori" id="kategori" required
-                                    class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none bg-white">
-                                <option value="" disabled selected>-- Pilih Kategori --</option>
-                                <option value="kualitas_makanan" {{ old('kategori') == 'kualitas_makanan' ? 'selected' : '' }}>Kualitas Makanan / Minuman</option>
-                                <option value="pelayanan_outlet" {{ old('kategori') == 'pelayanan_outlet' ? 'selected' : '' }}>Pelayanan Staf Outlet</option>
-                                <option value="pesanan_kurang" {{ old('kategori') == 'pesanan_kurang' ? 'selected' : '' }}>Item Pesanan Tidak Sesuai / Kurang</option>
-                                <option value="kebersihan" {{ old('kategori') == 'kebersihan' ? 'selected' : '' }}>Kebersihan Tempat</option>
-                                <option value="pembayaran" {{ old('kategori') == 'pembayaran' ? 'selected' : '' }}>Kendala Kasir & Pembayaran</option>
-                                <option value="lainnya" {{ old('kategori') == 'lainnya' ? 'selected' : '' }}>Lain-lain</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="no_transaksi" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                                No. Struk / Order ID (Jika Ada)
-                            </label>
-                            <input type="text" name="no_transaksi" id="no_transaksi" value="{{ old('no_transaksi') }}"
-                                   class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none"
-                                   placeholder="Contoh: ORD-99214">
-                        </div>
-                    </div>
-
-                    <!-- Pesan / Deskripsi -->
                     <div>
-                        <label for="pesan" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                            Deskripsi Keluhan <span class="text-red-500">*</span>
-                        </label>
-                        <textarea name="pesan" id="pesan" rows="4" required
-                                  class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#e4002b] focus:ring-2 focus:ring-red-100 transition text-sm text-stone-900 outline-none"
-                                  placeholder="Ceritakan detail keluhan atau kronologi kejadian secara lengkap...">{{ old('pesan') }}</textarea>
+                        <h4 class="font-bold text-sm">Laporan Berhasil Diterima</h4>
+                        <p class="text-xs text-emerald-700 mt-1 leading-relaxed">{{ session('success') }}</p>
                     </div>
+                </div>
+            @endif
 
-                    <!-- Lampiran File -->
+            @if(session('error'))
+                <div
+                    class="mb-5 sm:mb-6 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 sm:p-5 flex items-start gap-3 sm:gap-4 shadow-sm">
+                    <div
+                        class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="ti ti-x text-base"></i>
+                    </div>
                     <div>
-                        <label for="lampiran" class="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                            Foto Bukti / Struk (Opsional, Maks 5MB)
-                        </label>
-                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-stone-300 border-dashed rounded-2xl hover:border-[#e4002b] transition bg-stone-50/50">
-                            <div class="space-y-1 text-center">
-                                <svg class="mx-auto h-10 w-10 text-stone-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                </svg>
-                                <div class="flex text-xs text-stone-600 justify-center">
-                                    <label for="lampiran" class="relative cursor-pointer font-bold text-[#e4002b] hover:underline focus-within:outline-none">
-                                        <span>Pilih berkas dari perangkat</span>
-                                        <input id="lampiran" name="lampiran" type="file" accept="image/*,.pdf" class="sr-only">
-                                    </label>
+                        <h4 class="font-bold text-sm">Gagal Mengirim</h4>
+                        <p class="text-xs text-rose-700 mt-1 leading-relaxed">{{ session('error') }}</p>
+                    </div>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-5 sm:mb-6 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-4 text-xs">
+                    <div class="font-bold mb-1 flex items-center gap-1.5">
+                        <i class="ti ti-alert-triangle text-amber-600"></i>
+                        <span>Periksa kembali data Anda:</span>
+                    </div>
+                    <ul class="list-disc list-inside space-y-1 text-amber-800 ml-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <!-- Card Form (Mobile First & Desktop Perfect) -->
+            <div class="form-card bg-white rounded-3xl shadow-xl border border-stone-200/80 p-6 sm:p-8 lg:p-10"
+                x-data="{ submitting: false, fileName: '' }">
+                <form action="{{ route('komplain.store') }}" method="POST" enctype="multipart/form-data"
+                    @submit="submitting = true">
+                    @csrf
+
+                    <div class="space-y-4 sm:space-y-5">
+
+                        <!-- Nama Lengkap / Nama Toko -->
+                        <div>
+                            <label for="nama" class="form-label-clean">
+                                Nama Lengkap / Nama Toko <span class="text-red-500">*</span>
+                            </label>
+                            <div class="form-input-box">
+                                <div class="form-input-icon">
+                                    <i class="ti ti-user"></i>
                                 </div>
-                                <p class="text-[11px] text-stone-400">PNG, JPG, PDF hingga 5MB</p>
+                                <input type="text" name="nama" id="nama"
+                                    value="{{ old('nama', request('nama', request('name'))) }}" required
+                                    class="form-input-control" placeholder="Contoh: Toko Berkah / Budi Santoso">
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Submit Button -->
-                    <div class="pt-4">
-                        <button type="submit" 
-                                :disabled="submitting"
-                                class="w-full py-4 px-6 rounded-2xl bg-[#e4002b] hover:bg-red-700 text-white font-bold text-sm tracking-wider uppercase shadow-xl hover:shadow-2xl transition duration-300 flex items-center justify-center gap-2 disabled:opacity-50">
-                            <span x-show="!submitting">Kirim Laporan Pengaduan</span>
-                            <span x-show="submitting" class="inline-flex items-center gap-2">
-                                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Sedang Mengirim ke Sistem...
+                        <!-- Nomor WhatsApp / HP Aktif -->
+                        <div>
+                            <label for="no_hp" class="form-label-clean">
+                                Nomor WhatsApp / HP Aktif <span class="text-red-500">*</span>
+                            </label>
+                            <div class="form-input-box">
+                                <div class="form-input-icon text-emerald-600">
+                                    <i class="ti ti-brand-whatsapp text-lg"></i>
+                                </div>
+                                <input type="tel" name="no_hp" id="no_hp"
+                                    value="{{ old('no_hp', request('wa', request('no_hp', request('phone')))) }}" required
+                                    class="form-input-control" placeholder="0812xxxxxxxx / 628xxxx">
+                            </div>
+                            <span class="text-[11px] text-stone-500 mt-1 block">
+                                Tim CS kami akan menghubungi Anda via WhatsApp ini untuk konfirmasi penyelesaian.
                             </span>
-                        </button>
-                    </div>
+                        </div>
 
-                    <!-- Privacy Reassurance -->
-                    <div class="text-center pt-2">
-                        <p class="text-[11px] text-stone-400 inline-flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            Data Anda dienkripsi secara aman dan langsung diteruskan ke tim penanganan pusat.
-                        </p>
-                    </div>
+                        <!-- Grid: Cabang & Email -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Cabang / Wilayah -->
+                            <div>
+                                <label for="cabang" class="form-label-clean">
+                                    Cabang / Wilayah
+                                </label>
+                                <div class="form-input-box">
+                                    <div class="form-input-icon">
+                                        <i class="ti ti-building-store"></i>
+                                    </div>
+                                    <input type="text" name="cabang" id="cabang"
+                                        value="{{ old('cabang', request('cabang', request('outlet'))) }}"
+                                        class="form-input-control" placeholder="Contoh: Bandung / Tasikmalaya">
+                                </div>
+                            </div>
 
+                            <!-- Alamat Email (Opsional) -->
+                            <div>
+                                <label for="email" class="form-label-clean">
+                                    Alamat Email (Opsional)
+                                </label>
+                                <div class="form-input-box">
+                                    <div class="form-input-icon">
+                                        <i class="ti ti-mail"></i>
+                                    </div>
+                                    <input type="email" name="email" id="email" value="{{ old('email', request('email')) }}"
+                                        class="form-input-control" placeholder="email@anda.com">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grid: Kategori Masalah & No. Faktur / Struk -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Kategori Masalah -->
+                            <div>
+                                <label for="kategori" class="form-label-clean">
+                                    Kategori Masalah <span class="text-red-500">*</span>
+                                </label>
+                                @php
+                                    $selectedKategori = old('kategori', request('kategori'));
+                                @endphp
+                                <div class="form-input-box">
+                                    <div class="form-input-icon">
+                                        <i class="ti ti-category"></i>
+                                    </div>
+                                    <select name="kategori" id="kategori" required
+                                        class="form-input-control form-select-control">
+                                        <option value="" disabled {{ empty($selectedKategori) ? 'selected' : '' }}>-- Pilih
+                                            Kategori Masalah --</option>
+                                        <option value="kualitas_makanan" {{ $selectedKategori == 'kualitas_makanan' ? 'selected' : '' }}>Kualitas Produk / Barang Rusak</option>
+                                        <option value="pesanan_kurang" {{ $selectedKategori == 'pesanan_kurang' ? 'selected' : '' }}>Item Pesanan Tidak Sesuai / Kurang</option>
+                                        <option value="pelayanan_outlet" {{ $selectedKategori == 'pelayanan_outlet' ? 'selected' : '' }}>Pelayanan Staf / Salesman</option>
+                                        <option value="pembayaran" {{ $selectedKategori == 'pembayaran' ? 'selected' : '' }}>
+                                            Kendala Kasir &amp; Faktur</option>
+                                        <option value="kebersihan" {{ $selectedKategori == 'kebersihan' ? 'selected' : '' }}>
+                                            Kemasan / Segel Bocor</option>
+                                        <option value="lainnya" {{ $selectedKategori == 'lainnya' ? 'selected' : '' }}>
+                                            Lain-lain / Pertanyaan Umum</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- No. Faktur / Struk -->
+                            <div>
+                                <label for="no_transaksi" class="form-label-clean">
+                                    No. Faktur / Struk (Jika Ada)
+                                </label>
+                                <div class="form-input-box">
+                                    <div class="form-input-icon">
+                                        <i class="ti ti-receipt"></i>
+                                    </div>
+                                    <input type="text" name="no_transaksi" id="no_transaksi"
+                                        value="{{ old('no_transaksi', request('no_transaksi', request('order_id', request('trx')))) }}"
+                                        class="form-input-control" placeholder="Contoh: FAK-8821 / SJ-1102">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rincian / Kronologi Keluhan -->
+                        <div>
+                            <label for="pesan" class="form-label-clean">
+                                Rincian / Kronologi Keluhan <span class="text-red-500">*</span>
+                            </label>
+                            <div class="form-input-box form-input-box-textarea">
+                                <div class="form-input-icon form-input-icon-top">
+                                    <i class="ti ti-message-report"></i>
+                                </div>
+                                <textarea name="pesan" id="pesan" rows="4" required
+                                    class="form-input-control form-textarea-control"
+                                    placeholder="Jelaskan secara singkat kendala yang Anda alami (contoh: kondisi barang saat diterima, selisih jumlah barang, dsb)...">{{ old('pesan', request('pesan', request('message', request('keluhan')))) }}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Foto Bukti / Struk (Opsional) -->
+                        <div>
+                            <label class="form-label-clean">
+                                Foto Bukti / Struk (Opsional, JPG/PNG)
+                            </label>
+
+                            <!-- Input File Asli Tersembunyi (100% hidden agar tidak muncul default browser 'Choose file') -->
+                            <input id="lampiran" name="lampiran" type="file" accept="image/*,.pdf"
+                                style="display: none !important;"
+                                @change="if ($event.target.files.length) { fileName = $event.target.files[0].name; } else { fileName = ''; }">
+
+                            <label for="lampiran" class="upload-dropzone">
+                                <div class="upload-icon-circle">
+                                    <i class="ti ti-camera-plus"></i>
+                                </div>
+                                <div class="upload-title">
+                                    Ketuk untuk Ambil Foto atau Pilih Berkas
+                                </div>
+                                <p class="upload-subtitle">
+                                    Format JPG, PNG, atau PDF (Maksimal 5MB)
+                                </p>
+
+                                <!-- Indikator File yang Dipilih -->
+                                <div x-show="fileName" x-cloak class="upload-badge">
+                                    <i class="ti ti-check text-emerald-600"></i>
+                                    <span x-text="fileName"></span>
+                                    <button type="button" class="upload-badge-remove"
+                                        @click.stop.prevent="fileName = ''; document.getElementById('lampiran').value = ''">×</button>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Tombol Submit -->
+                        <div class="pt-2 sm:pt-4">
+                            <button type="submit" :disabled="submitting"
+                                class="w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-[#e4002b] hover:bg-red-700 active:bg-red-800 text-white font-bold text-sm shadow-xl hover:shadow-2xl active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer">
+                                <span x-show="!submitting" class="inline-flex items-center gap-2">
+                                    <i class="ti ti-send text-base"></i>
+                                    <span>Kirim Laporan Pengaduan</span>
+                                </span>
+                                <span x-show="submitting" class="inline-flex items-center gap-2" x-cloak>
+                                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                            stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                        </path>
+                                    </svg>
+                                    <span>Sedang Mengirim ke Sistem...</span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <!-- Privacy Reassurance -->
+                        <div class="text-center pt-1">
+                            <p class="text-[11px] text-stone-400 inline-flex items-center justify-center gap-1.5">
+                                <i class="ti ti-shield-check text-emerald-600 text-sm"></i>
+                                <span>Data Anda dienkripsi secara aman dan langsung diteruskan ke tim penanganan
+                                    pusat.</span>
+                            </p>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+
+            <!-- Bantuan Cepat WhatsApp -->
+            <div class="mt-6 text-center">
+                <span class="text-xs text-stone-500">Butuh konfirmasi cepat?</span>
+                <div class="mt-1.5">
+                    <a href="https://wa.me/6281288990011?text=Halo%20Admin%20Pacific,%20saya%20ingin%20menanyakan%20status%20pengaduan"
+                        target="_blank"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full hover:bg-emerald-100 transition active:scale-95">
+                        <i class="ti ti-brand-whatsapp text-sm"></i>
+                        <span>Hubungi CS via WhatsApp</span>
+                    </a>
                 </div>
-            </form>
+            </div>
+
         </div>
-
     </div>
-</div>
 @endsection
-

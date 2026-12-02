@@ -868,155 +868,835 @@
 </section>
 
 {{-- ============================================================
-     PROMO CAMPAIGN CARDS SECTION (3 Kolom persis KFC)
+     DISTRIBUTION NETWORK & INTERACTIVE BRANCH MAPS SECTION
+     Desain Elegan, Bersih, Modern & Responsif ala Brand Premium
      ============================================================ --}}
-<section id="promo-section" style="background:#fff8f5;padding:60px 0 80px;">
-    <div style="max-width:1280px;margin:0 auto;padding:0 48px;">
-        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:28px;">
+@php
+    $branchesList = !empty($branches) ? $branches : (new \App\Services\PacificV4Service())->getFallbackCabang();
+@endphp
 
-            {{-- ---- Card 1: Any Day Offers (AIDA Cabe Bubuk) ---- --}}
-            <div style="
-                background: white;
-                border-radius: 26px;
-                padding: 26px;
-                box-shadow: 0 6px 25px rgba(0,0,0,0.06);
-                border: 1.5px solid #f3ece5;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                min-height: 290px;
-                position: relative;
-                overflow: hidden;
-            ">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                    <div>
-                        <div style="font-family:'Oswald',sans-serif;font-size:24px;font-weight:900;color:#111;text-transform:uppercase;line-height:1.05;">ANY DAY<br>OFFERS</div>
-                        <div style="font-size:10.5px;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-top:5px;">AIDA CABE BUBUK ALAMI</div>
-                    </div>
-                    <span style="background:#e4001c;color:white;font-size:9.5px;font-weight:900;padding:3.5px 12px;border-radius:999px;letter-spacing:.08em;text-transform:uppercase;">New</span>
-                </div>
+<!-- Leaflet.js Interactive Map Assets -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<style>
+    /* Styling Peta & Marker Cabang Pacific */
+    .branch-pin-marker {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .branch-pin-bubble {
+        width: 36px;
+        height: 36px;
+        border-radius: 50% 50% 50% 0;
+        background: linear-gradient(135deg, #e4001c 0%, #b90017 100%);
+        transform: rotate(-45deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(228, 0, 28, 0.4);
+        border: 2px solid white;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+    .branch-pin-bubble.is-pusat {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-color: #fbbf24;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .branch-pin-bubble:hover, .branch-pin-bubble.is-active {
+        transform: rotate(-45deg) scale(1.18);
+        box-shadow: 0 8px 22px rgba(228, 0, 28, 0.55);
+        z-index: 999;
+    }
+    .branch-pin-icon {
+        transform: rotate(45deg);
+        color: white;
+        font-size: 15px;
+        line-height: 1;
+    }
+    .branch-pin-pulse {
+        position: absolute;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgba(228, 0, 28, 0.25);
+        top: -3px;
+        left: -3px;
+        animation: pinHalo 2.2s ease-out infinite;
+        pointer-events: none;
+    }
+    .branch-pin-bubble.is-pusat + .branch-pin-pulse {
+        background: rgba(251, 191, 36, 0.3);
+    }
+    @keyframes pinHalo {
+        0% { transform: scale(0.7); opacity: 1; }
+        100% { transform: scale(1.6); opacity: 0; }
+    }
 
-                {{-- Visual Lingkaran Kuning + Produk Cabai Asli Pilihan User --}}
-                <div style="display:flex;justify-content:center;align-items:center;position:relative;height:120px;margin:10px 0;">
-                    <div style="position:absolute;width:115px;height:115px;border-radius:50%;background:#fbbf24;box-shadow:0 8px 20px rgba(251,191,36,0.3);"></div>
-                    <img src="{{ asset('images/chili-clean.png') }}" 
-                         alt="AIDA Cabai Alami" 
-                         style="position:relative;z-index:2;width:90px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.25));transform:rotate(-15deg);">
-                </div>
+    /* Soft Tile Filter for Map Elegance */
+    #pacific-branches-map .leaflet-tile-pane {
+        filter: saturate(0.88) contrast(1.02) brightness(1.01);
+    }
 
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1.5px solid #f3ece5;">
-                    <div>
-                        <span style="font-family:'Oswald',sans-serif;font-size:26px;font-weight:900;color:#c4001d;">12.90</span>
-                        <span style="font-size:12px;color:#9ca3af;font-weight:700;margin-left:4px;">TL / Rp 6K</span>
-                    </div>
-                    <button style="padding:6px 18px;background:#111;color:white;font-size:11px;font-weight:800;border-radius:999px;border:none;cursor:pointer;text-transform:uppercase;">Pesan</button>
-                </div>
+    /* Custom Leaflet Popup */
+    .leaflet-popup-content-wrapper {
+        border-radius: 18px !important;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14) !important;
+        border: 1px solid #f1f5f9 !important;
+        padding: 2px !important;
+    }
+    .leaflet-popup-content {
+        margin: 12px 14px !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        line-height: 1.45 !important;
+    }
+    .leaflet-popup-tip {
+        background: white !important;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.08) !important;
+    }
+
+    /* Scrollbar Halus untuk List Cabang */
+    .branch-scroll-list::-webkit-scrollbar {
+        width: 5px;
+    }
+    .branch-scroll-list::-webkit-scrollbar-track {
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+    .branch-scroll-list::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+    .branch-scroll-list::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    /* ===== BRANCH CARD REFINED (CLEAN & LUXURY DIRECTORY STYLE) ===== */
+    .branch-card-item {
+        background: #ffffff;
+        border: 1.5px solid #edf2f7;
+        border-radius: 16px;
+        padding: 13px 15px;
+        cursor: pointer;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+    .branch-card-item:hover {
+        background: #fafafa;
+        border-color: #cbd5e1;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+    }
+    .branch-card-item.is-selected {
+        background: #fffafa;
+        border-color: #fca5a5;
+        border-left: 4.5px solid #e4001c;
+        box-shadow: 0 8px 22px rgba(228, 0, 28, 0.09);
+        transform: translateY(-1px);
+    }
+    .branch-card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+    }
+    .branch-title-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        flex: 1;
+        min-width: 0;
+    }
+    .branch-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+    .dot-cabang {
+        background: #e4001c;
+        box-shadow: 0 0 0 3px rgba(228, 0, 28, 0.15);
+    }
+    .dot-pusat {
+        background: #d97706;
+        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+    }
+    .branch-card-item.is-selected .dot-cabang {
+        box-shadow: 0 0 0 4.5px rgba(228, 0, 28, 0.22);
+    }
+    .branch-name {
+        font-size: 13.5px;
+        font-weight: 750;
+        color: #0f172a;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -0.01em;
+        transition: color 0.15s ease;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .branch-card-item.is-selected .branch-name {
+        color: #e4001c;
+    }
+    .branch-meta {
+        font-size: 11px;
+        font-weight: 550;
+        color: #64748b;
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .branch-meta-bullet {
+        color: #cbd5e1;
+        font-size: 10px;
+    }
+    .branch-status-text {
+        color: #059669;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+    }
+    .branch-badge {
+        font-size: 9.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .badge-cabang {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+    .badge-pusat {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+    .branch-address-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        margin: 8px 0 10px;
+        padding-left: 20px;
+    }
+    .branch-pin-icon-sm {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+    .branch-address-text {
+        font-size: 11.5px;
+        color: #64748b;
+        line-height: 1.5;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .branch-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 9px;
+        border-top: 1px dashed #e2e8f0;
+        padding-left: 20px;
+    }
+    .branch-card-item.is-selected .branch-card-footer {
+        border-top-color: #fecaca;
+    }
+    .branch-contact {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+    }
+    .branch-contact i {
+        color: #059669;
+        font-size: 13px;
+    }
+    .branch-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .branch-btn-wa {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+    .branch-btn-wa:hover {
+        background: #059669;
+        color: white;
+        transform: scale(1.08);
+    }
+    .branch-btn-direction {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #e4001c;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        padding: 3.5px 10px;
+        border-radius: 999px;
+        text-decoration: none;
+        transition: all 0.18s ease;
+    }
+    .branch-btn-direction:hover {
+        background: #e4001c;
+        color: white;
+        border-color: #e4001c;
+        box-shadow: 0 2px 8px rgba(228, 0, 28, 0.25);
+        transform: translateY(-1px);
+    }
+
+    /* Segmented Tab Button */
+    .segment-tab-btn {
+        padding: 7px 18px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 1024px) {
+        .branch-grid-wrap {
+            grid-template-columns: 1fr !important;
+        }
+        .branch-map-container {
+            height: 380px !important;
+            order: 1;
+        }
+        .branch-sidebar-container {
+            order: 2;
+            height: auto !important;
+            max-height: 520px;
+        }
+    }
+</style>
+
+<span id="promo-section" style="position:relative;top:-80px;"></span>
+<section id="lokasi-section" style="background: linear-gradient(180deg, #fff9f6 0%, #ffffff 40%, #fff9f6 100%); padding: 75px 0 90px; position: relative;"
+         x-data="branchLocatorApp()" x-init="init()">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px;">
+
+        {{-- ===== HEADER SECTION ===== --}}
+        <div style="text-align: center; max-width: 800px; margin: 0 auto 36px; font-family: 'Plus Jakarta Sans', sans-serif;">
+            <div style="display: inline-flex; align-items: center; gap: 8px; background: #fff1f2; border: 1.5px solid #ffe4e6; padding: 6px 18px; border-radius: 999px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(228,0,28,0.05);">
+                <i class="ti ti-map-pin-filled" style="font-size: 14px; color: #e4001c;"></i>
+                <span style="font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #e4001c;">
+                    Jaringan Mitra Distribusi Resmi
+                </span>
             </div>
 
-            {{-- ---- Card 2: Other Flavors (Cap SWAN Merah Glowing) ---- --}}
-            <div style="
-                background: linear-gradient(135deg, #e4001c 0%, #c40018 60%, #9e0013 100%);
-                border-radius: 26px;
-                padding: 26px;
-                box-shadow: 0 10px 30px rgba(228,0,28,0.35);
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                min-height: 290px;
-                position: relative;
-                overflow: hidden;
-                color: white;
-            ">
-                <div>
-                    <div style="font-size:9.5px;font-weight:800;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:.1em;">Cap SWAN Series</div>
-                    <div style="font-family:'Oswald',sans-serif;font-size:24px;font-weight:900;color:white;text-transform:uppercase;line-height:1.05;margin-top:3px;">OTHER<br>FLAVORS</div>
-                    <div style="font-size:11.5px;color:rgba(255,255,255,0.85);margin-top:6px;line-height:1.5;">Ekstra Pedas 10% lebih banyak untuk pecinta pedas sejati!</div>
-                </div>
+            <h2 style="font-size: clamp(26px, 3.2vw, 36px); font-weight: 800; color: #0f172a; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 12px;">
+                Mitra Distribusi Resmi <span style="color: #e4001c;">Di Kota Anda</span>
+            </h2>
 
-                <div style="display:flex;justify-content:center;align-items:center;position:relative;height:120px;margin:10px 0;">
-                    <div style="position:absolute;width:115px;height:115px;border-radius:50%;background:rgba(255,255,255,0.18);"></div>
-                    <img src="{{ asset('images/chili-clean.png') }}" 
-                         alt="Cap SWAN Ekstra Pedas" 
-                         style="position:relative;z-index:2;width:90px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.35));transform:rotate(20deg) scaleX(-1);">
-                </div>
+            <p style="font-size: 14.5px; color: #64748b; line-height: 1.6; margin: 0; font-weight: 450;">
+                Didukung oleh jaringan mitra distribusi resmi terpadu di seluruh pulau Jawa untuk memastikan ketersediaan produk <strong>Cap SWAN</strong> &amp; <strong>AIDA</strong> selalu terjaga di setiap wilayah.
+            </p>
+        </div>
 
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1.5px solid rgba(255,255,255,0.2);">
-                    <div>
-                        <span style="font-family:'Oswald',sans-serif;font-size:26px;font-weight:900;color:white;">3.90</span>
-                        <span style="font-size:12px;color:rgba(255,255,255,0.7);font-weight:700;margin-left:4px;">TL / Rp 18K</span>
-                    </div>
-                    <div style="display:flex;gap:5px;align-items:center;">
-                        <span style="display:inline-block;width:18px;height:7px;border-radius:999px;background:white;"></span>
-                        <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.35);"></span>
-                        <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.35);"></span>
-                    </div>
-                </div>
+        {{-- ===== FILTER REGIONAL & LIVE SEARCH BAR (ELEGAN & MODERN) ===== --}}
+        <div style="background: white; border-radius: 20px; padding: 14px 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+            
+            {{-- Segmented Filter Tabs --}}
+            <div style="display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 999px; flex-wrap: wrap;">
+                <button type="button" @click="setRegion('all')"
+                        :style="activeRegion === 'all' 
+                            ? 'background:#e4001c;color:white;box-shadow:0 2px 8px rgba(228,0,28,0.3);' 
+                            : 'background:transparent;color:#475569;'"
+                        class="segment-tab-btn">
+                    <span>Semua Wilayah (<span x-text="branches.length"></span>)</span>
+                </button>
+
+                <button type="button" @click="setRegion('Jawa Barat')"
+                        :style="activeRegion === 'Jawa Barat' 
+                            ? 'background:#e4001c;color:white;box-shadow:0 2px 8px rgba(228,0,28,0.3);' 
+                            : 'background:transparent;color:#475569;'"
+                        class="segment-tab-btn">
+                    Jawa Barat &amp; Banten
+                </button>
+
+                <button type="button" @click="setRegion('Jawa Tengah')"
+                        :style="activeRegion === 'Jawa Tengah' 
+                            ? 'background:#e4001c;color:white;box-shadow:0 2px 8px rgba(228,0,28,0.3);' 
+                            : 'background:transparent;color:#475569;'"
+                        class="segment-tab-btn">
+                    Jawa Tengah &amp; DIY
+                </button>
+
+                <button type="button" @click="setRegion('Jawa Timur')"
+                        :style="activeRegion === 'Jawa Timur' 
+                            ? 'background:#e4001c;color:white;box-shadow:0 2px 8px rgba(228,0,28,0.3);' 
+                            : 'background:transparent;color:#475569;'"
+                        class="segment-tab-btn">
+                    Jawa Timur
+                </button>
             </div>
 
-            {{-- ---- Card 3: Find Store Near You ---- --}}
-            <div style="
-                background: white;
-                border-radius: 26px;
-                padding: 26px;
-                box-shadow: 0 6px 25px rgba(0,0,0,0.06);
-                border: 1.5px solid #f3ece5;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                min-height: 290px;
-                position: relative;
-                overflow: hidden;
-            ">
-                <div>
-                    <div style="font-family:'Oswald',sans-serif;font-size:24px;font-weight:900;color:#111;text-transform:uppercase;line-height:1.05;">FIND A STORE<br>NEAR YOU</div>
-                    <div style="font-size:11.5px;color:#9ca3af;margin-top:6px;line-height:1.5;">Temukan outlet agen &amp; toko resmi di kota Anda.</div>
+            {{-- Live Search Input --}}
+            <div style="position: relative; min-width: 240px; flex-grow: 1; max-width: 340px;">
+                <div style="position: absolute; inset-block: 0; left: 14px; display: flex; align-items: center; pointer-events: none; color: #94a3b8;">
+                    <i class="ti ti-search" style="font-size: 15px;"></i>
                 </div>
-
-                {{-- Map Graphic 3D Pin ala KFC --}}
-                <div style="display:flex;justify-content:center;align-items:center;height:120px;margin:10px 0;">
-                    <div style="
-                        position:relative;
-                        width:160px;height:100px;
-                        background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 40%, #fff9c4 70%, #ffe082 100%);
-                        border-radius: 16px;
-                        border: 1.5px solid #cfe8f0;
-                        overflow: hidden;
-                        box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
-                    ">
-                        <div style="position:absolute;left:33%;top:0;bottom:0;border-left:1px solid rgba(0,0,0,0.08);"></div>
-                        <div style="position:absolute;left:66%;top:0;bottom:0;border-left:1px solid rgba(0,0,0,0.08);"></div>
-                        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);animation:floatPin 2.5s ease-in-out infinite;">
-                            <div style="
-                                width:34px;height:34px;background:#e4001c;
-                                border-radius:50% 50% 50% 0;transform:rotate(-45deg);
-                                display:flex;align-items:center;justify-content:center;
-                                box-shadow:0 4px 14px rgba(196,0,29,0.4);
-                            ">
-                                <svg style="width:16px;height:16px;" fill="white" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1.5px solid #f3ece5;">
-                    <div style="display:flex;gap:5px;align-items:center;">
-                        <span style="display:inline-block;width:18px;height:7px;border-radius:999px;background:#fbbf24;"></span>
-                        <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#d1d5db;"></span>
-                        <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#d1d5db;"></span>
-                    </div>
-                    <a href="#" style="
-                        display:inline-block;padding:7px 18px;background:#111;color:white;
-                        font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
-                        border-radius:999px;text-decoration:none;transition:background .2s;
-                    " onmouseover="this.style.background='#e4001c'" onmouseout="this.style.background='#111'">Cek Lokasi</a>
-                </div>
+                <input type="text" x-model="searchQuery" @input="filterBranches()"
+                       placeholder="Cari kota, cabang, atau alamat..."
+                       placeholder="Cari nama PT, kota, atau alamat..."
+                       style="width: 100%; padding: 8px 14px 8px 38px; border-radius: 999px; border: 1.5px solid #e2e8f0; font-size: 13px; color: #1e293b; outline: none; background: #f8fafc; transition: all .2s;"
+                       onfocus="this.style.borderColor='#e4001c';this.style.background='white';this.style.boxShadow='0 0 0 3px rgba(228,0,28,0.1)'"
+                       onblur="this.style.borderColor='#e2e8f0';this.style.background='#f8fafc';this.style.boxShadow='none'">
+                <button type="button" x-show="searchQuery" @click="searchQuery = ''; filterBranches()"
+                        style="position: absolute; inset-block: 0; right: 12px; display: flex; align-items: center; color: #94a3b8; background: none; border: none; cursor: pointer; font-size: 14px;">
+                       style="position: absolute; inset-block: 0; right: 12px; display: flex; align-items: center; color: #94a3b8; background: none; border: none; cursor: pointer; font-size: 14px;">
+                    <i class="ti ti-x"></i>
+                </button>
             </div>
 
         </div>
+
+        {{-- ===== MAIN GRID: INTERACTIVE MAP & BRANCH LIST ===== --}}
+        <div class="branch-grid-wrap" style="display: grid; grid-template-columns: 0.9fr 1.35fr; gap: 24px; align-items: stretch;">
+
+            {{-- ---- SISI KIRI: LIST KARTU CABANG (SCROLLABLE & ELEGANT) ---- --}}
+            {{-- ---- SISI KIRI: LIST KARTU MITRA (SCROLLABLE & ELEGANT) ---- --}}
+            <div class="branch-sidebar-container" style="background: white; border-radius: 22px; padding: 18px 18px 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; display: flex; flex-direction: column; height: 580px;">
+                
+                {{-- Header List & Counter --}}
+                <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; margin-bottom: 12px;">
+                    <div style="display: flex; align-items: center; gap: 9px;">
+                        <div style="width: 32px; height: 32px; border-radius: 10px; background: #fff1f2; color: #e4001c; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+                            <i class="ti ti-building-warehouse"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 13.5px; font-weight: 800; color: #0f172a; line-height: 1.2;">Daftar Mitra Distribusi</div>
+                            <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
+                                Menampilkan <strong style="color: #e4001c;" x-text="filteredBranches.length"></strong> mitra distribusi aktif
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" @click="resetMap()" 
+                            style="font-size: 11px; font-weight: 700; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 12px; cursor: pointer; transition: all .2s; display: inline-flex; align-items: center; gap: 5px;"
+                            onmouseover="this.style.color='#e4001c';this.style.borderColor='#fecaca';this.style.background='#fff1f2'" 
+                            onmouseout="this.style.color='#64748b';this.style.borderColor='#e2e8f0';this.style.background='#f8fafc'">
+                        <i class="ti ti-refresh"></i>
+                        <span>Reset Peta</span>
+                    </button>
+                </div>
+
+                {{-- Scrollable Cards List (Clean, Modern Directory Style) --}}
+                <div class="branch-scroll-list" style="overflow-y: auto; flex: 1; padding-right: 6px; display: flex; flex-direction: column; gap: 10px;">
+                    
+                    <template x-for="branch in filteredBranches" :key="branch.kode_cabang">
+                        <div class="branch-card-item"
+                             :id="'card-' + branch.kode_cabang"
+                             @click="selectBranch(branch)"
+                             :class="{ 'is-selected': selectedBranch && selectedBranch.kode_cabang === branch.kode_cabang }">
+                            
+                            {{-- Header Kartu: Status Dot + Nama PT Mitra + Badge --}}
+                            <div class="branch-card-header">
+                                <div class="branch-title-wrap">
+                                    <span class="branch-dot" :class="branch.kode_cabang === 'PST' ? 'dot-pusat' : 'dot-cabang'"></span>
+                                    <div style="min-width: 0; flex: 1;">
+                                        <h4 class="branch-name" x-text="getBranchTitle(branch)" :title="getBranchTitle(branch)"></h4>
+                                        <div class="branch-meta">
+                                            <span x-text="branch.kota ? (branch.kota + ' • ' + (branch.wilayah || 'Jawa')) : (branch.wilayah || 'Jawa Barat')"></span>
+                                            <span class="branch-meta-bullet">•</span>
+                                            <span class="branch-status-text">
+                                                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10b981; margin-right: 3px;"></span>Distribusi Aktif
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span class="branch-badge"
+                                      :class="branch.kode_cabang === 'PST' ? 'badge-pusat' : 'badge-cabang'"
+                                      x-text="branch.kode_cabang === 'PST' ? '★ Kantor Pusat' : 'Mitra Distribusi'"></span>
+                            </div>
+
+                            {{-- Alamat (2 Baris Rapi, Overflow Ellipsis) --}}
+                            <div class="branch-address-wrap">
+                                <i class="ti ti-map-pin branch-pin-icon-sm"></i>
+                                <p class="branch-address-text" x-text="branch.alamat_cabang" :title="branch.alamat_cabang"></p>
+                            </div>
+
+                            {{-- Footer: Nomor Telepon & Tombol Aksi Terpadu --}}
+                            <div class="branch-card-footer">
+                                <div class="branch-contact">
+                                    <i class="ti ti-phone-call"></i>
+                                    <span x-text="formatPhone(branch.telepon_cabang)"></span>
+                                </div>
+
+                                <div class="branch-actions">
+                                    {{-- Quick WhatsApp --}}
+                                    <a :href="'https://wa.me/' + (branch.wa_cabang || '6281288990011') + '?text=Halo%20Pacific,%20saya%20ingin%20info%20mitra%20' + encodeURIComponent(getBranchTitle(branch))"
+                                       target="_blank"
+                                       @click.stop
+                                       class="branch-btn-wa"
+                                       title="Chat WhatsApp">
+                                        <i class="ti ti-brand-whatsapp"></i>
+                                    </a>
+
+                                    {{-- Direction to Google Maps --}}
+                                    <a :href="'https://www.google.com/maps/dir/?api=1&destination=' + branch.lat + ',' + branch.lng"
+                                       target="_blank"
+                                       @click.stop
+                                       class="branch-btn-direction"
+                                       title="Buka Rute Google Maps">
+                                        <i class="ti ti-location-filled"></i>
+                                        <span>Rute</span>
+                                        <i class="ti ti-arrow-up-right" style="font-size: 10px; opacity: .8;"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </template>
+
+                    {{-- Empty State jika pencarian tidak ditemukan --}}
+                    <div x-show="filteredBranches.length === 0" style="text-align: center; padding: 40px 20px; color: #94a3b8;">
+                        <i class="ti ti-map-pin-off" style="font-size: 34px; color: #cbd5e1; display: block; margin-bottom: 8px;"></i>
+                        <div style="font-size: 13.5px; font-weight: 700; color: #64748b;">Mitra Distribusi Tidak Ditemukan</div>
+                        <p style="font-size: 11.5px; margin-top: 4px;">Coba gunakan kata kunci nama PT, kota lain, atau reset filter regional.</p>
+                        <button type="button" @click="resetSearch()" style="margin-top: 10px; font-size: 11px; font-weight: 700; color: #e4001c; background: #fee2e2; border: none; border-radius: 999px; padding: 5px 14px; cursor: pointer;">
+                            Tampilkan Semua Mitra
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {{-- ---- SISI KANAN: INTERACTIVE LEAFLET MAP ---- --}}
+            <div class="branch-map-container" style="position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; height: 580px; background: #f8fafc;">
+                
+                {{-- Leaflet Map Canvas --}}
+                <div id="pacific-branches-map" style="width: 100%; height: 100%; z-index: 1;"></div>
+
+                {{-- Floating Map Legend (Kiri Bawah Peta - Glassmorphism) --}}
+                <div style="position: absolute; bottom: 16px; left: 16px; z-index: 10; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-radius: 999px; padding: 8px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.8); display: flex; align-items: center; gap: 14px; pointer-events: auto;">
+                    <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #1e293b;">
+                        <span style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #0f172a; border: 2px solid #fbbf24;"></span>
+                        <span>Kantor Pusat</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #1e293b;">
+                        <span style="display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #e4001c;"></span>
+                        <span>Mitra Distribusi</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        {{-- ===== QUICK TRUST METRICS STRIP (4 HIGHLIGHT ELEGAN) ===== --}}
+        <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px;">
+            <div style="background: white; border-radius: 16px; padding: 16px 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #fee2e2; color: #e4001c; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                    <i class="ti ti-building-warehouse"></i>
+                </div>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">16+ Mitra Distribusi &amp; Hub</div>
+                    <div style="font-size: 11px; color: #64748b;">Tersebar dari Banten hingga Jawa Timur</div>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 16px; padding: 16px 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #fef3c7; color: #d97706; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                    <i class="ti ti-truck-delivery"></i>
+                </div>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">Pengiriman Cepat Terjadwal</div>
+                    <div style="font-size: 11px; color: #64748b;">Armada logistik distribusi terpadu</div>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 16px; padding: 16px 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                    <i class="ti ti-shield-check"></i>
+                </div>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">Jaminan Pasokan Resmi</div>
+                    <div style="font-size: 11px; color: #64748b;">Produk asli langsung dari pabrik pusat</div>
+                </div>
+            </div>
+
+            <div style="background: white; border-radius: 16px; padding: 16px 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 12px;">
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: #f3e8ff; color: #7e22ce; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                    <i class="ti ti-headset"></i>
+                </div>
+                <div>
+                    <div style="font-size: 13.5px; font-weight: 800; color: #0f172a;">Pusat Kemitraan &amp; Agen</div>
+                    <div style="font-size: 11px; color: #64748b;">Hubungi WhatsApp 0812-8899-0011</div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </section>
+
+<!-- Leaflet.js Library & Interactive Branch Script -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+    function branchLocatorApp() {
+        return {
+            branches: @json($branchesList),
+            filteredBranches: [],
+            activeRegion: 'all',
+            searchQuery: '',
+            selectedBranch: null,
+            map: null,
+            markersLayer: null,
+            markersMap: {},
+
+            init() {
+                this.filteredBranches = this.branches;
+                this.$nextTick(() => {
+                    this.initLeafletMap();
+                });
+            },
+
+            getBranchTitle(branch) {
+                if (!branch) return '';
+                if (branch.nama_pt && branch.nama_pt.trim() !== '') {
+                    return branch.nama_pt.trim();
+                }
+                if (branch.kode_cabang === 'PST') {
+                    return 'Kantor Pusat & Pabrik';
+                    return 'PT Makmur Permata';
+                }
+                let name = branch.nama_cabang || branch.kota || '';
+                name = name.trim();
+                let cleanName = name.replace(/^cabang\s+/i, '');
+                cleanName = cleanName.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+                return 'Cabang ' + cleanName;
+                return name.trim();
+            },
+
+            formatPhone(val) {
+                if (!val || val === '0' || val === '00' || val.trim().length < 5) {
+                    return '0812-8899-0011 (Hotline)';
+                }
+                return val;
+            },
+
+            initLeafletMap() {
+                const mapEl = document.getElementById('pacific-branches-map');
+                if (!mapEl) return;
+
+                // Titik tengah pulau Jawa (koordinat default)
+                const defaultCenter = [-7.15, 109.85];
+                const defaultZoom = 7;
+
+                this.map = L.map('pacific-branches-map', {
+                    center: defaultCenter,
+                    zoom: defaultZoom,
+                    minZoom: 6,
+                    maxZoom: 18,
+                    scrollWheelZoom: false, // Aman: tidak mengganggu scroll halaman
+                    attributionControl: false
+                });
+
+                // Basemap OpenStreetMap Resmi (100% Gratis, Open-Source & Tanpa API Key Apapun)
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(this.map);
+
+                this.markersLayer = L.layerGroup().addTo(this.map);
+                this.renderMarkers();
+            },
+
+            renderMarkers() {
+                if (!this.map || !this.markersLayer) return;
+                this.markersLayer.clearLayers();
+                this.markersMap = {};
+
+                const bounds = [];
+
+                this.filteredBranches.forEach(branch => {
+                    if (!branch.lat || !branch.lng) return;
+
+                    const isPusat = branch.kode_cabang === 'PST';
+                    const title = this.getBranchTitle(branch);
+                    const iconHtml = `
+                        <div class="branch-pin-marker">
+                            <div class="branch-pin-pulse"></div>
+                            <div class="branch-pin-bubble ${isPusat ? 'is-pusat' : ''}" id="pin-${branch.kode_cabang}">
+                                <i class="ti ${isPusat ? 'ti-star-filled' : 'ti-building'} branch-pin-icon"></i>
+                            </div>
+                        </div>
+                    `;
+
+                    const customIcon = L.divIcon({
+                        className: 'pacific-custom-marker',
+                        html: iconHtml,
+                        iconSize: [36, 36],
+                        iconAnchor: [18, 36],
+                        popupAnchor: [0, -34]
+                    });
+
+                    const marker = L.marker([branch.lat, branch.lng], { icon: customIcon });
+
+                    const displayTelp = this.formatPhone(branch.telepon_cabang);
+                    const waNumber = branch.wa_cabang || '6281288990011';
+
+                    // Popup Content yang Rapi, Bersih & Elegan
+                    const popupHtml = `
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:240px;max-width:280px;padding:2px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+                                <span style="font-size:9.5px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;padding:2.5px 8px;border-radius:999px;${isPusat ? 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;' : 'background:#fee2e2;color:#e4001c;border:1px solid #fecdd3;'}">
+                                    ${isPusat ? '★ KANTOR PUSAT & PABRIK' : (branch.tipe || 'CABANG RESMI')}
+                                    ${isPusat ? '★ KANTOR PUSAT & PABRIK' : (branch.tipe || 'MITRA DISTRIBUSI RESMI')}
+                                </span>
+                                <span style="font-size:10px;font-weight:600;color:#10b981;display:flex;align-items:center;gap:3px;">
+                                    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;"></span> Aktif
+                                </span>
+                            </div>
+                            <h4 style="font-size:14px;font-weight:800;color:#0f172a;margin:0 0 5px 0;line-height:1.25;">
+                                ${title}
+                            </h4>
+                            <p style="font-size:11.5px;color:#64748b;margin:0 0 10px 0;line-height:1.45;">
+                                ${branch.alamat_cabang}
+                            </p>
+                            <div style="font-size:11px;color:#334155;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:5px;">
+                                <i class="ti ti-phone-call" style="color:#059669;font-size:12px;"></i>
+                                <span>${displayTelp}</span>
+                            </div>
+                            <div style="display:flex;gap:6px;border-top:1px solid #f1f5f9;padding-top:8px;">
+                                <a href="https://www.google.com/maps/dir/?api=1&destination=${branch.lat},${branch.lng}" target="_blank"
+                                   style="flex:1;text-align:center;padding:7px 12px;background:#e4001c;color:white;font-size:11px;font-weight:700;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 8px rgba(228,0,28,0.25);">
+                                    <i class="ti ti-location-filled"></i> Petunjuk Arah
+                                </a>
+                                <a href="https://wa.me/${waNumber}?text=Halo%20Admin%20${encodeURIComponent(title)},%20saya%20ingin%20info%20produk" target="_blank"
+                                   style="padding:7px 10px;background:#ecfdf5;color:#059669;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid #a7f3d0;" title="WhatsApp">
+                                    <i class="ti ti-brand-whatsapp" style="font-size:14px;"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupHtml);
+                    marker.bindTooltip(title, { direction: 'top', offset: [0, -32] });
+
+                    marker.on('click', () => {
+                        this.selectedBranch = branch;
+                        // Scroll card ke view jika terlihat
+                        const cardEl = document.getElementById('card-' + branch.kode_cabang);
+                        if (cardEl) {
+                            cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                    });
+
+                    marker.addTo(this.markersLayer);
+                    this.markersMap[branch.kode_cabang] = marker;
+                    bounds.push([branch.lat, branch.lng]);
+                });
+
+                // Auto-fit view ke seluruh cabang yang aktif
+                if (bounds.length > 0 && this.map) {
+                    this.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+                }
+            },
+
+            selectBranch(branch) {
+                this.selectedBranch = branch;
+                if (!this.map || !branch.lat || !branch.lng) return;
+
+                // Animasi terbang mulus ke titik koordinat cabang
+                this.map.flyTo([branch.lat, branch.lng], 14, {
+                    animate: true,
+                    duration: 1.2
+                });
+
+                // Buka popup pada marker terkait
+                const marker = this.markersMap[branch.kode_cabang];
+                if (marker) {
+                    setTimeout(() => {
+                        marker.openPopup();
+                    }, 500);
+                }
+            },
+
+            setRegion(region) {
+                this.activeRegion = region;
+                this.filterBranches();
+            },
+
+            filterBranches() {
+                let list = this.branches;
+
+                // Filter Regional
+                if (this.activeRegion !== 'all') {
+                    list = list.filter(b => (b.wilayah && b.wilayah.toLowerCase().includes(this.activeRegion.toLowerCase())));
+                }
+
+                // Filter Search Query
+                if (this.searchQuery.trim() !== '') {
+                    const q = this.searchQuery.toLowerCase().trim();
+                    list = list.filter(b => 
+                        (b.nama_pt && b.nama_pt.toLowerCase().includes(q)) ||
+                        (b.nama_cabang && b.nama_cabang.toLowerCase().includes(q)) ||
+                        (b.kota && b.kota.toLowerCase().includes(q)) ||
+                        (b.alamat_cabang && b.alamat_cabang.toLowerCase().includes(q)) ||
+                        (b.kode_cabang && b.kode_cabang.toLowerCase().includes(q))
+                    );
+                }
+
+                this.filteredBranches = list;
+                this.renderMarkers();
+            },
+
+            resetMap() {
+                this.activeRegion = 'all';
+                this.searchQuery = '';
+                this.selectedBranch = null;
+                this.filteredBranches = this.branches;
+                this.renderMarkers();
+
+                if (this.map) {
+                    this.map.closePopup();
+                    const allBounds = this.branches.map(b => [b.lat, b.lng]);
+                    if (allBounds.length > 0) {
+                        this.map.fitBounds(allBounds, { padding: [35, 35] });
+                    }
+                }
+            },
+
+            resetSearch() {
+                this.resetMap();
+            }
+        };
+    }
+</script>
 
 {{-- ============================================================
      CSS ANIMASI TAMBAHAN

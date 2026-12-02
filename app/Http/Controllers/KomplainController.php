@@ -45,7 +45,9 @@ class KomplainController extends Controller
         $result = $pacificService->kirimKomplain($validated, $lampiran);
 
         if ($result['success']) {
-            return back()->with('success', 'Keluhan Anda berhasil diterima. Tim customer service kami akan segera menindaklanjuti.');
+            $noKomplain = $result['data']['data']['no_komplain'] ?? null;
+            $msg = 'Keluhan Anda berhasil dicatat' . ($noKomplain ? " dengan Nomor Tiket #{$noKomplain}." : '.') . ' Tim Customer Care kami akan segera menindaklanjuti via WhatsApp.';
+            return back()->with('success', $msg)->with('no_komplain', $noKomplain);
         }
 
         return back()->withInput()->with('error', $result['message']);

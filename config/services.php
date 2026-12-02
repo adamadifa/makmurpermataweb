@@ -36,8 +36,13 @@ return [
     ],
 
     'pacific' => [
-        'url' => env('PACIFIC_API_URL', 'https://pacificv4.internal/api'),
+        'url' => env('PACIFIC_API_URL', 'https://pacificv4.test/api'),
         'token' => env('PACIFIC_API_TOKEN', ''),
+        'webhook_secret' => env('PACIFIC_WEBHOOK_SECRET', 'token_secret_pacific_wa_cs_2026'),
+    ],
+
+    'aida' => [
+        'url' => rtrim(env('AIDA_BOT_URL', 'http://127.0.0.1:3000'), '/'),
     ],
 
 ];

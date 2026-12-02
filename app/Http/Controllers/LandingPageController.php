@@ -17,7 +17,8 @@ class LandingPageController extends Controller
     public function index()
     {
         $products = $this->pacificService->getProducts();
+        $branches = $this->pacificService->getCabang();
 
-        return view('landing', compact('products'));
+        return view('landing', compact('products', 'branches'));
     }
 }
