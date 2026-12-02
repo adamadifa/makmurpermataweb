@@ -14,7 +14,13 @@
 
     <style>
         * { box-sizing: border-box; }
+        html, body { overflow-x: hidden; max-width: 100%; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fff8f5; margin: 0; }
+        @media (max-width: 768px) {
+            .header-inner { padding: 0 16px !important; }
+            .header-nav-wrap { height: 64px !important; }
+            .header-logo-img { height: 30px !important; }
+        }
         .font-display { font-family: 'Oswald', sans-serif; }
         [x-cloak] { display: none !important; }
         

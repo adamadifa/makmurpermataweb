@@ -22,8 +22,8 @@
     <div style="position:absolute;right:100px;top:40px;width:420px;height:420px;border-radius:50%;border:45px solid rgba(255,255,255,0.05);pointer-events:none;"></div>
     <div style="position:absolute;left:-80px;bottom:-80px;width:380px;height:380px;border-radius:50%;border:50px solid rgba(255,255,255,0.04);pointer-events:none;"></div>
 
-    <div style="max-width:1300px;margin:0 auto;padding:0 40px;width:100%;position:relative;z-index:10;">
-        <div style="display:grid;grid-template-columns:0.95fr 1.25fr;align-items:center;gap:15px;">
+    <div class="hero-inner" style="max-width:1300px;margin:0 auto;padding:0 40px;width:100%;position:relative;z-index:10;">
+        <div class="hero-grid" style="display:grid;grid-template-columns:0.95fr 1.25fr;align-items:center;gap:15px;">
 
             {{-- ---- SISI KIRI: Headline + Deskripsi + Tombol + Dots ---- --}}
             <div style="position:relative;z-index:20;">
@@ -151,7 +151,7 @@
                 </div>
 
                 {{-- Sleek Micro Badge "ISI 10% LEBIH BANYAK" di Kiri --}}
-                <div style="
+                <div class="hero-pill-left" style="
                     position: absolute;
                     top: 135px;
                     left: -20px;
@@ -173,7 +173,7 @@
                 </div>
 
                 {{-- Sleek Micro Badge "100% PEDAS ALAMI" di Kanan Tengah --}}
-                <div style="
+                <div class="hero-pill-right" style="
                     position: absolute;
                     top: 170px;
                     right: -25px;
@@ -203,7 +203,7 @@
                 </div>
 
                 {{-- BRANDING BADGE: "SEJAK 1968 - EKSTRA PEDAS - RESEP ASLI" (Heritage Seal) --}}
-                <div style="
+                <div class="hero-heritage-seal" style="
                     position: absolute;
                     top: -15px;
                     right: 15px;
@@ -304,7 +304,7 @@
                     "></div>
 
                     {{-- [TENGAH] FOTO PRODUK BERSIH TRANSPARAN ASLI (CAP SWAN POUCH, SACHET, & AIDA) --}}
-                    <img src="{{ asset('images/hero-products-clean.png') }}" 
+                    <img class="hero-product-img" src="{{ asset('images/hero-products-clean.png') }}" 
                          alt="Cap SWAN Ekstra Pedas & AIDA Cabe Bubuk" 
                          style="
                             max-width: none;
@@ -396,8 +396,8 @@
      Pill Tab "MENUS" di atas tengah, panah navigasi kiri-kanan
      ============================================================ --}}
 <section id="menu-section" style="position:relative;z-index:30;margin-top:-32px;">
-    <div style="max-width:1280px;margin:0 auto;padding:0 48px;">
-        <div style="
+    <div class="menu-section-inner" style="max-width:1280px;margin:0 auto;padding:0 48px;">
+        <div class="menu-card-wrap" style="
             background: white;
             border-radius: 22px;
             box-shadow: 0 12px 35px rgba(0,0,0,0.08);
@@ -1827,9 +1827,38 @@
     to { transform: rotate(360deg); }
 }
 @media (max-width: 992px) {
+    .hero-grid {
+        grid-template-columns: 1fr !important;
+        gap: 28px !important;
+        text-align: center;
+    }
+    .hero-grid > div {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+    .hero-grid p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .hero-grid > div:first-child > div {
+        justify-content: center;
+    }
+    .hero-product-img {
+        width: 100% !important;
+        max-width: 340px !important;
+        margin: 0 auto !important;
+    }
+    #smoke-container {
+        width: 100% !important;
+        max-width: 320px !important;
+    }
+    #lottie-fire-front {
+        width: 100% !important;
+        max-width: 300px !important;
+    }
     .ambassador-grid {
         grid-template-columns: 1fr !important;
-        gap: 60px !important;
+        gap: 40px !important;
     }
     .ambassador-metrics {
         grid-template-columns: repeat(2, 1fr) !important;
@@ -1837,9 +1866,72 @@
         padding: 24px 20px !important;
     }
 }
+@media (max-width: 768px) {
+    .hero-container {
+        min-height: auto !important;
+        padding-top: 84px !important;
+        padding-bottom: 54px !important;
+    }
+    .hero-inner {
+        padding: 0 18px !important;
+    }
+    .hero-pill-left {
+        left: 2px !important;
+        top: 105px !important;
+        padding: 6px 11px !important;
+    }
+    .hero-pill-left span:last-child {
+        font-size: 10.5px !important;
+    }
+    .hero-pill-right {
+        right: 2px !important;
+        top: 145px !important;
+        padding: 6px 11px !important;
+    }
+    .hero-pill-right span:last-child {
+        font-size: 10px !important;
+    }
+    .hero-heritage-seal {
+        width: 90px !important;
+        height: 90px !important;
+        top: -6px !important;
+        right: 6px !important;
+    }
+    .hero-heritage-seal span:nth-child(2) {
+        font-size: 16px !important;
+    }
+    .menu-section-inner {
+        padding: 0 14px !important;
+    }
+    .menu-card-wrap {
+        padding: 24px 34px !important;
+        border-radius: 18px !important;
+    }
+    .swiper-btn-prev {
+        left: -26px !important;
+        width: 28px !important;
+        height: 28px !important;
+    }
+    .swiper-btn-next {
+        right: -26px !important;
+        width: 28px !important;
+        height: 28px !important;
+    }
+    .branch-list-panel {
+        height: 440px !important;
+        padding: 14px !important;
+        border-radius: 16px !important;
+    }
+    .branch-map-container {
+        height: 360px !important;
+        border-radius: 16px !important;
+    }
+}
 @media (max-width: 640px) {
     .ambassador-metrics {
         grid-template-columns: 1fr !important;
+        padding: 20px 16px !important;
+        margin-top: 32px !important;
     }
 }
 </style>

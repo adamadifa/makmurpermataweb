@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\PacificV4Service;
 use Illuminate\Http\Request;
+use Jenssegers\Agent\Agent;
 
 class LandingPageController extends Controller
 {
@@ -18,6 +19,11 @@ class LandingPageController extends Controller
     {
         $products = $this->pacificService->getProducts();
         $branches = $this->pacificService->getCabang();
+
+        $agent = new Agent();
+        if ($agent->isMobile() && !$agent->isTablet()) {
+            return view('landing_mobile', compact('products', 'branches'));
+        }
 
         return view('landing', compact('products', 'branches'));
     }

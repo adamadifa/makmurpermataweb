@@ -1,4 +1,11 @@
 {{-- Floating Live Chat Widget: Aida CS Makmur Permata --}}
+<style>
+@media (max-width: 480px) {
+    #aida-chat-root { bottom: 14px !important; right: 12px !important; }
+    #aida-toggle-btn { height: 46px !important; padding: 0 14px !important; font-size: 12px !important; }
+    #aida-chat-window { height: 430px !important; max-height: calc(100vh - 88px) !important; }
+}
+</style>
 <div id="aida-chat-root" style="position:fixed;bottom:20px;right:20px;z-index:9999;font-family:inherit;">
     {{-- Chat Window --}}
     <div id="aida-chat-window"
